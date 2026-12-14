@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="id"><head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<meta http-equiv="pragma" content="no-cache" />
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta http-equiv="expires" content="-1"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WiFi Login</title>
+</head>
+<body id="page" style="margin:0;box-sizing:border-box;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:8px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0f172a;background:radial-gradient(1000px 520px at 8% -10%,#6366f1 0%,transparent 60%),radial-gradient(800px 460px at 108% 108%,#06b6d4 0%,transparent 55%),#0b1020">
+
+<!-- Langkah 1: slide + persetujuan -->
+<section id="step1" style="box-sizing:border-box;width:100%;max-width:1400px;background:#fff;border-radius:14px;box-shadow:0 25px 60px -15px rgba(0,0,0,.55);overflow:hidden">
+  <div id="wifi-slider" data-reserve="192"></div>
+  <div id="panel" style="box-sizing:border-box;padding:10px 12px 12px">
+    <label id="checkrow" style="box-sizing:border-box;display:flex;gap:12px;align-items:center;padding:10px 12px;border:1.5px solid #e2e8f0;border-radius:12px;cursor:pointer;font-size:14px;line-height:1.4;user-select:none;-webkit-user-select:none;position:relative;background:#fff;color:#0f172a;transition:.2s">
+      <input type="checkbox" id="ack" style="position:absolute;opacity:0;width:1px;height:1px;margin:0">
+      <span id="box" style="box-sizing:border-box;flex:0 0 22px;width:22px;height:22px;border-radius:6px;border:2px solid #cbd5e1;background:#fff;display:flex;align-items:center;justify-content:center;transition:.2s">
+        <svg id="tick" viewBox="0 0 24 24" style="width:14px;height:14px;stroke:#fff;stroke-width:3;fill:none;opacity:0;transform:scale(.6);transition:.2s"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+      </span>
+      <span>Saya telah membaca informasi di atas</span>
+    </label>
+    <button id="go" disabled style="box-sizing:border-box;display:block;width:100%;margin-top:8px;padding:12px;border:0;border-radius:12px;background:#cbd5e1;color:#fff;font-size:15px;font-weight:700;cursor:not-allowed;font-family:inherit;transition:.2s">Lanjutkan ke Login</button>
+  </div>
+</section>
+
+<!-- Langkah 2: login -->
+<div id="step2" style="box-sizing:border-box;display:none;width:100%;max-width:460px">
+  <div style="text-align:center;margin-bottom:18px">
+    <img id="logo" alt="" style="display:none;max-height:64px;max-width:70%;object-fit:contain;margin:0 auto">
+    <div id="cname" style="display:none;color:#fff;font-weight:700;font-size:20px"></div>
+  </div>
+  <div id="card" style="background:#fff;border-radius:20px;box-shadow:0 25px 60px -15px rgba(0,0,0,.55);overflow:hidden">
+    <div style="box-sizing:border-box;padding:22px 24px 26px">
+      <button id="back" type="button" style="background:none;border:0;color:#64748b;font-size:13px;cursor:pointer;padding:0 0 14px;font-family:inherit">Kembali</button>
+      <h1 style="font-size:22px;line-height:1.25;margin:0 0 6px;color:#0f172a">Sign in to access this network</h1>
+      <p style="margin:0 0 18px;color:#64748b;font-size:14px;line-height:1.5">Masukkan username dan password Anda untuk terhubung.</p>
+      <div id="__loginbox" style="width:100%"></div>
+    </div>
+  </div>
+  <div id="foot" style="margin-top:16px;text-align:center;color:rgba(255,255,255,.6);font-size:12px"></div>
+</div>
+
+<div id="request-url" style="display:none;">{url}</div>
+<script>
+var redirect_url = document.getElementById("request-url").innerHTML;
+</script>
+
+<script>
+(function () {
+  /* ====== SATU-SATUNYA YANG PERLU DIUBAH: alamat server dashboard ====== */
+  var BASE = 'http://192.168.83.22:8000';
+  /* ==================================================================== */
+
+  var ACCENT = '#4f46e5', ACCENT_D = '#4338ca', LINE = '#e2e8f0';
+  var $ = function (id) { return document.getElementById(id); };
+  var step = 1;
+
+  /* ---------- Tampilan langkah 1 / 2 ---------- */
+  function show(n) {
+    step = n;
+    $('step1').style.display = n === 1 ? 'block' : 'none';
+    $('step2').style.display = n === 2 ? 'block' : 'none';
+    $('page').style.padding = n === 1 ? '8px' : (window.innerWidth <= 600 ? '12px' : '20px');
+    var el = n === 1 ? $('step1') : $('card');
+    if (el.animate) el.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'ease' });
+  }
+
+  /* ---------- Penyesuaian layar (pengganti media query) ---------- */
+  function layout() {
+    var wide = window.innerWidth >= 700, p = $('panel'), c = $('checkrow'), b = $('go');
+    p.style.display = wide ? 'flex' : 'block';
+    p.style.gap = wide ? '12px' : '0';
+    p.style.alignItems = 'center';
+    c.style.flex = wide ? '1' : 'none';
+    b.style.width = wide ? 'auto' : '100%';
+    b.style.marginTop = wide ? '0' : '8px';
+    b.style.padding = wide ? '13px 26px' : '12px';
+    b.style.whiteSpace = 'nowrap';
+    $('wifi-slider').setAttribute('data-reserve', wide ? '150' : '192');
+    if (step === 2) $('page').style.padding = window.innerWidth <= 600 ? '12px' : '20px';
+  }
+  window.addEventListener('resize', layout);
+  window.addEventListener('orientationchange', function () { setTimeout(layout, 250); });
+  layout();
+
+  /* ---------- Kotak centang & tombol ---------- */
+  function paintCheck() {
+    var on = $('ack').checked, c = $('checkrow'), b = $('go');
+    c.style.borderColor = on ? ACCENT : LINE;
+    c.style.background = on ? '#eef2ff' : '#fff';
+    $('box').style.background = on ? ACCENT : '#fff';
+    $('box').style.borderColor = on ? ACCENT : '#cbd5e1';
+    $('tick').style.opacity = on ? '1' : '0';
+    $('tick').style.transform = on ? 'none' : 'scale(.6)';
+    b.disabled = !on;
+    b.style.background = on ? ACCENT : '#cbd5e1';
+    b.style.cursor = on ? 'pointer' : 'not-allowed';
+  }
+  $('ack').addEventListener('change', paintCheck);
+  $('checkrow').addEventListener('mouseenter', function () { if (!$('ack').checked) this.style.borderColor = '#a5b4fc'; });
+  $('checkrow').addEventListener('mouseleave', function () { if (!$('ack').checked) this.style.borderColor = LINE; });
+  $('go').addEventListener('mouseenter', function () { if (!this.disabled) this.style.background = ACCENT_D; });
+  $('go').addEventListener('mouseleave', function () { if (!this.disabled) this.style.background = ACCENT; });
+  $('go').addEventListener('click', function () { if ($('ack').checked) show(2); });
+  $('back').addEventListener('click', function () { show(1); });
+  paintCheck();
+
+  /* ---------- Gaya form login Sophos (elemennya dibuat oleh Sophos, jadi diberi gaya lewat JS) ---------- */
+  var CSS_INPUT = 'box-sizing:border-box;display:block;width:100%;padding:13px 14px;border:1.5px solid ' + LINE + ';border-radius:12px;background:#f8fafc;font-size:15px;line-height:1.2;margin:0 0 16px;outline:0;transition:.2s;font-family:inherit;color:#0f172a';
+  var CSS_LABEL = 'display:block;float:none;font-size:13px;font-weight:600;color:#334155;margin:0 0 6px;text-align:left';
+  var CSS_BTN = 'box-sizing:border-box;width:100%;padding:14px;border:0;border-radius:12px;background:' + ACCENT + ';color:#fff;font-size:15px;font-weight:700;cursor:pointer;margin:4px 0 14px;font-family:inherit;transition:.2s';
+  var CSS_LINK = 'color:' + ACCENT + ';font-size:13px;text-decoration:none;margin-bottom:15px';
+  var CSS_LIST = 'list-style:none;margin:0;padding:0';
+
+  // Gaya kita ditaruh di depan, jadi gaya inline bawaan Sophos tetap menang bila ada
+  function st(el, css) {
+    if (el.getAttribute('data-st')) return false;
+    el.setAttribute('data-st', '1');
+    el.style.cssText = css + ';' + el.style.cssText;
+    return true;
+  }
+
+  function styleLogin() {
+    var root = $('__loginbox'), i, el, t, list;
+    list = root.getElementsByTagName('input');
+    for (i = 0; i < list.length; i++) {
+      el = list[i]; t = (el.type || 'text').toLowerCase();
+      if (t === 'text' || t === 'password' || t === 'email' || t === 'tel' || t === 'number') {
+        if (st(el, CSS_INPUT)) {
+          el.addEventListener('focus', function () { this.style.borderColor = ACCENT; this.style.background = '#fff'; this.style.boxShadow = '0 0 0 4px rgba(79,70,229,.12)'; });
+          el.addEventListener('blur', function () { this.style.borderColor = LINE; this.style.background = '#f8fafc'; this.style.boxShadow = 'none'; });
+        }
+      } else if (t === 'submit' || t === 'button') {
+        if (st(el, CSS_BTN)) {
+          el.addEventListener('mouseenter', function () { this.style.background = ACCENT_D; });
+          el.addEventListener('mouseleave', function () { this.style.background = ACCENT; });
+        }
+      }
+    }
+    list = root.getElementsByTagName('button');
+    for (i = 0; i < list.length; i++) {
+      if (st(list[i], CSS_BTN)) {
+        list[i].addEventListener('mouseenter', function () { this.style.background = ACCENT_D; });
+        list[i].addEventListener('mouseleave', function () { this.style.background = ACCENT; });
+      }
+    }
+    list = root.getElementsByTagName('label'); for (i = 0; i < list.length; i++) st(list[i], CSS_LABEL);
+    list = root.getElementsByTagName('a');     for (i = 0; i < list.length; i++) st(list[i], CSS_LINK);
+    list = root.getElementsByTagName('ul');    for (i = 0; i < list.length; i++) st(list[i], CSS_LIST);
+    list = root.getElementsByTagName('ol');    for (i = 0; i < list.length; i++) st(list[i], CSS_LIST);
+  }
+  styleLogin();
+  if (window.MutationObserver) new MutationObserver(styleLogin).observe($('__loginbox'), { childList: true, subtree: true });
+  else setInterval(styleLogin, 500);
+
+  /* ---------- Logo & nama perusahaan dari dashboard (dengan salinan cadangan) ---------- */
+  function brand(b) {
+    if (b.logo) {
+      var img = $('logo'); img.src = b.logo; img.alt = b.name || '';
+      img.onload = function () { img.style.display = 'block'; };
+    } else if (b.name) { $('cname').textContent = b.name; $('cname').style.display = 'block'; }
+    if (b.name) $('foot').textContent = '\u00A9 ' + new Date().getFullYear() + ' ' + b.name;
+  }
+  fetch(BASE + '/api/v1/slides', { cache: 'no-cache' })
+    .then(function (r) { return r.json(); })
+    .then(function (j) { var b = j.brand || {}; try { localStorage.setItem('ws_brand', JSON.stringify(b)); } catch (e) {} brand(b); })
+    .catch(function () { try { brand(JSON.parse(localStorage.getItem('ws_brand')) || {}); } catch (e) {} });
+
+  /* ---------- Slider: gambar selalu utuh, kontrol di bar bawah gambar ---------- */
+  var s = document.createElement('script');
+  s.src = BASE + '/slider.js';
+  s.setAttribute('data-target', 'wifi-slider');
+  s.setAttribute('data-ratio', 'auto');
+  s.setAttribute('data-controls', 'below');
+  s.setAttribute('data-fit', 'contain');
+  // Server dashboard mati / tidak ada slide: langsung ke form login agar pengguna tidak tertahan
+  s.onerror = function () { if (step === 1) show(2); };
+  $('wifi-slider').addEventListener('wifislider', function (e) { if (step === 1 && !(e.detail && e.detail.count)) show(2); });
+  document.body.appendChild(s);
+})();
+</script>
+</body></html>

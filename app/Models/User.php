@@ -12,7 +12,7 @@ class User extends Authenticatable
     const ROLES = ['admin' => 'Admin', 'editor' => 'Editor', 'viewer' => 'Viewer'];
 
     protected $fillable = ['name', 'email', 'password', 'role'];
-    protected $hidden = ['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery'];
+    protected $hidden = ['password', 'remember_token'];
 
     protected function casts(): array
     {
@@ -20,7 +20,6 @@ class User extends Authenticatable
             'email_verified_at'    => 'datetime',
             'password'             => 'hashed',
             'must_change_password' => 'boolean',
-            'two_factor_enabled'   => 'boolean',
         ];
     }
 

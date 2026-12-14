@@ -2,8 +2,8 @@
 
 ## Fitur
 - **Slide:** unggah (dioptimasi otomatis: maks 1920 px, WebP, thumbnail, metadata dihapus), urutan drag-drop, aktif/nonaktif, jadwal **tanggal + jam + hari**, durasi per slide, **arsip** (soft delete, statistik aman).
-- **Statistik:** tayangan, **perangkat unik**, jam tersibuk, ekspor **CSV**.
-- **Akun:** peran **Admin / Editor / Viewer**, ganti password wajib saat login pertama, reset password oleh admin, **2FA (TOTP)** + kode pemulihan, batas login per email+IP, **riwayat aktivitas**.
+- **Statistik:** tayangan, **perangkat unik** (disimpan 90 hari; dipangkas otomatis sekali sehari, atau manual: `php artisan slides:prune`), jam tersibuk, ekspor **Excel (.xlsx)** berbentuk tabel rapi.
+- **Akun:** peran **Admin / Editor / Viewer**, ganti password wajib saat login pertama, reset password oleh admin, **riwayat aktivitas**.
 - **Portal:** halaman **Pratinjau & Kode** (HP/desktop, langkah 1/2) dengan Custom HTML yang alamat servernya terisi otomatis.
 - **Performa:** respons API di-cache + ETag (304), batas permintaan longgar untuk klien di balik NAT, aset admin lokal (tanpa CDN).
 - **Ketahanan portal:** gambar yang gagal dimuat dilewati (tanpa ikon rusak atau teks pengganti); bila server dashboard mati atau tidak ada slide yang bisa dimuat, portal langsung ke form login; slide terakhir disimpan di browser sebagai cadangan.
@@ -52,7 +52,7 @@ Saran: gunakan MariaDB/MySQL (bukan SQLite) dan Redis untuk cache bila trafik be
 
 ## Bila terkunci
 ```bash
-php artisan admin:reset email@anda.com        # password sementara acak + matikan 2FA
+php artisan admin:reset email@anda.com        # password sementara acak
 ```
 
 ## Mengubah tampilan dashboard
@@ -60,9 +60,8 @@ CSS sudah dikompilasi di `public/vendor/admin.css`. Hanya bila Anda menambah kel
 `npm i -D tailwindcss@3 && npx tailwindcss -c tailwind.config.js -i resources/css/admin.css -o public/vendor/admin.css --minify`
 
 ## Tes
-`php artisan test` (butuh `phpunit` bawaan Laravel). Tes: API (filter, jadwal, ETag/cache, tayangan, arsip), akses peran, batas login, 2FA, admin terakhir.
+`php artisan test` (butuh `phpunit` bawaan Laravel). Tes: API (filter, jadwal, ETag/cache, tayangan, arsip), akses peran, admin terakhir.
 
 ## Batasan yang perlu diketahui
 - Statistik "unik" memakai ID acak di browser pengunjung (anonim); pengunjung yang menghapus data browser dihitung sebagai perangkat baru.
-- 2FA tanpa kode QR (memakai kunci manual / tautan otpauth) agar tidak butuh pustaka tambahan.
 - Reset password lewat email tidak ada; gunakan tombol Reset oleh admin atau `php artisan admin:reset`.

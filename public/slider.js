@@ -176,6 +176,7 @@
       };
       img.onerror = function () {                   // gambar gagal: buang slide ini (tanpa ikon rusak / teks pengganti)
         bad[s.image] = 1;
+        if (window.console) console.warn('[slider] gambar gagal dimuat:', s.image);
         clearTimeout(rt);
         rt = setTimeout(function () { refilter(); build(); announce(); }, 80);
       };
@@ -235,6 +236,7 @@
   function apply(j) {
     var str = JSON.stringify(j);
     if (str !== sig) { sig = str; cfg = j.settings || {}; all = j.slides || []; bad = {}; refilter(); build(); }
+    if (!all.length && window.console) console.warn('[slider] API tidak mengirim slide (tidak ada slide yang sedang tayang)');
     announce();
   }
 
@@ -252,6 +254,7 @@
       })
       .catch(function () {
         clearTimeout(to);
+        if (window.console) console.warn('[slider] API tidak bisa diakses:', API);
         if (ready) return;                       // sudah tampil: biarkan tampilan yang ada
         var c = null; try { c = JSON.parse(localStorage.getItem(CK)); } catch (e) {}
         apply(c && c.slides ? c : { settings: {}, slides: [] }); // server mati: pakai salinan terakhir bila ada

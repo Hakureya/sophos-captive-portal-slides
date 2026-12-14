@@ -5,7 +5,7 @@
   <div><h1 class="h1">Statistik tayangan</h1><p class="sub">Tayangan = slide ditampilkan (sekali per slide per kunjungan). Perangkat unik dihitung dari ID acak di browser pengunjung.</p></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
     <div class="seg">@foreach([7,30,90] as $d)<a href="{{ route('stats',['days'=>$d]) }}" class="{{ $days==$d ? 'on' : '' }}">{{ $d }} hari</a>@endforeach</div>
-    <a href="{{ route('stats.export',['days'=>$days]) }}" class="btn btn-ghost">@include('partials.icon',['n'=>'download']) Ekspor CSV</a>
+    <a href="{{ route('stats.export',['days'=>$days]) }}" class="btn btn-ghost">@include('partials.icon',['n'=>'download']) Ekspor Excel</a>
   </div>
 </div>
 
@@ -58,5 +58,5 @@
     </tbody>
   </table>
 </div>
-<p class="hint" style="margin-top:10px">"Unik" per slide dijumlah per perangkat; satu perangkat yang melihat beberapa slide dihitung sekali di kartu Perangkat unik di atas.</p>
+<p class="hint" style="margin-top:10px">"Unik" per slide dihitung per perangkat; satu perangkat yang melihat beberapa slide dihitung sekali di kartu Perangkat unik di atas. Data perangkat unik disimpan 90 hari (jumlah tayangan disimpan selamanya).</p>
 @endsection

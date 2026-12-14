@@ -7,7 +7,6 @@ use App\Http\Controllers\PortalController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SettingController;
 use App\Http\Controllers\SlideController;
-use App\Http\Controllers\TwoFactorController;
 use App\Http\Controllers\UserController;
 use App\Http\Middleware\ForcePasswordChange;
 use App\Http\Middleware\RoleMiddleware;
@@ -16,7 +15,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 
-/* Batas permintaan API dibuat longgar karena banyak klien WiFi bisa tampak berasal dari satu IP (NAT). */
 RateLimiter::for('slides-read', fn (Request $r) => Limit::perMinute(600)->by($r->ip()));
 RateLimiter::for('slides-view', fn (Request $r) => Limit::perMinute(1200)->by($r->ip()));
 RateLimiter::for('web-login', fn (Request $r) => Limit::perMinute(60)->by($r->ip()));
@@ -43,8 +41,6 @@ Route::get('/', fn () => redirect()->route('dashboard'));
 Route::middleware(['guest', 'throttle:web-login'])->group(function () {
     Route::get('login', [AuthController::class, 'show'])->name('login');
     Route::post('login', [AuthController::class, 'login']);
-    Route::get('two-factor', [TwoFactorController::class, 'challenge'])->name('2fa.challenge');
-    Route::post('two-factor', [TwoFactorController::class, 'verify'])->name('2fa.verify');
 });
 
 Route::middleware(['auth', ForcePasswordChange::class])->group(function () {
@@ -59,10 +55,6 @@ Route::middleware(['auth', ForcePasswordChange::class])->group(function () {
     Route::get('account', [ProfileController::class, 'edit'])->name('account.edit');
     Route::put('account', [ProfileController::class, 'update'])->name('account.update');
     Route::put('account/password', [ProfileController::class, 'password'])->name('account.password');
-    Route::post('account/2fa', [TwoFactorController::class, 'start'])->name('account.2fa.start');
-    Route::post('account/2fa/confirm', [TwoFactorController::class, 'confirm'])->name('account.2fa.confirm');
-    Route::delete('account/2fa', [TwoFactorController::class, 'disable'])->name('account.2fa.disable');
-    Route::post('account/2fa/cancel', [TwoFactorController::class, 'cancel'])->name('account.2fa.cancel');
 
     // Admin + Editor: kelola slide
     Route::middleware(RoleMiddleware::class . ':admin,editor')->group(function () {

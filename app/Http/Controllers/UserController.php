@@ -64,9 +64,6 @@ class UserController extends Controller
         $temp = Str::password(12, symbols: false);
         $user->password = Hash::make($temp);
         $user->must_change_password = true;
-        $user->two_factor_enabled = false;
-        $user->two_factor_secret = null;
-        $user->two_factor_recovery = null;
         $user->save();
         Audit::log('admin_reset', $user->email);
         return back()->with('ok', "Password {$user->email} direset. Password sementara (tampil sekali): {$temp}");

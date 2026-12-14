@@ -15,6 +15,9 @@ class ImageProcessor
     const MAX = 1920;
     const THUMB = 480;
 
+    /** Hanya untuk pengujian: paksa jalur JPEG. */
+    public static bool $forceNoWebp = false;
+
     /** @return array{image:string,thumb:?string} path relatif pada disk "public" */
     public static function store(UploadedFile $file): array
     {
@@ -27,14 +30,24 @@ class ImageProcessor
         }
 
         $src = self::orient($src, $path);
-        $webp = function_exists('imagewebp');
+        $main = self::resize($src, self::MAX);
+
+        // Coba WebP; bila GD tidak benar-benar mendukungnya (hasil kosong), pakai JPEG
+        $webp = function_exists('imagewebp') && !self::$forceNoWebp;
+        $bin = $webp ? self::encode($main, true) : '';
+        if ($bin === '') { $webp = false; $bin = self::encode($main, false); }
+        if ($bin === '') { // semua gagal: simpan file asli agar slide tetap tampil
+            return ['image' => $file->storeAs('slides', $id . '.' . $file->extension(), 'public'), 'thumb' => null];
+        }
+
         $ext = $webp ? 'webp' : 'jpg';
         $image = "slides/$id.$ext";
         $thumb = "slides/thumbs/$id.$ext";
+        $thumbBin = self::encode(self::resize($src, self::THUMB), $webp);
 
         $disk = Storage::disk('public');
-        $disk->put($image, self::encode(self::resize($src, self::MAX), $webp));
-        $disk->put($thumb, self::encode(self::resize($src, self::THUMB), $webp));
+        $disk->put($image, $bin);
+        if ($thumbBin !== '') { $disk->put($thumb, $thumbBin); } else { $thumb = null; }
 
         return ['image' => $image, 'thumb' => $thumb];
     }
@@ -62,7 +75,7 @@ class ImageProcessor
     {
         ob_start();
         if ($webp) {
-            imagewebp($img, null, 85);
+            if (!@imagewebp($img, null, 85)) { ob_end_clean(); return ''; }
         } else { // JPEG tidak mendukung transparansi: ratakan di atas putih
             $flat = imagecreatetruecolor(imagesx($img), imagesy($img));
             imagefill($flat, 0, 0, imagecolorallocate($flat, 255, 255, 255));

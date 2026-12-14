@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 class ResetAdminPassword extends Command
 {
     protected $signature = 'admin:reset {email : Email akun} {--password= : Password baru (kosong = dibuat acak)}';
-    protected $description = 'Reset password akun dashboard (dan matikan 2FA) bila admin terkunci.';
+    protected $description = 'Reset password akun dashboard bila admin terkunci.';
 
     public function handle(): int
     {
@@ -19,9 +19,6 @@ class ResetAdminPassword extends Command
         $pw = $this->option('password') ?: Str::password(14, symbols: false);
         $user->password = Hash::make($pw);
         $user->must_change_password = true;
-        $user->two_factor_enabled = false;
-        $user->two_factor_secret = null;
-        $user->two_factor_recovery = null;
         $user->save();
 
         $this->info("Password {$user->email} direset. Password sementara: {$pw}");

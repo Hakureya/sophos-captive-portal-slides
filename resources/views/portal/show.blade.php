@@ -6,6 +6,19 @@
 </div>
 
 <div class="card pad mb-4">
+  <h2 class="h2">Diagnosa: kenapa slide tidak tampil?</h2>
+  <div>
+    @foreach($checks as $c)
+      <div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)" class="first:!border-0">
+        <span class="badge {{ $c['ok'] ? 'b-green' : 'b-red' }}" style="flex:none">{{ $c['ok'] ? 'OK' : 'Periksa' }}</span>
+        <div style="min-width:0"><div style="font-size:14px;font-weight:550">{{ $c['label'] }}</div>
+          @if($c['detail'])<div class="hint" style="margin:2px 0 0;word-break:break-all">{{ $c['detail'] }}</div>@endif</div>
+      </div>
+    @endforeach
+  </div>
+</div>
+
+<div class="card pad mb-4">
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center">
     <div class="seg" id="dev"><a href="#" data-d="phone" class="on">HP</a><a href="#" data-d="desktop">Desktop</a></div>
     <div class="seg" id="stp"><a href="#" data-s="1" class="on">Langkah 1: Slide</a><a href="#" data-s="2">Langkah 2: Login</a></div>

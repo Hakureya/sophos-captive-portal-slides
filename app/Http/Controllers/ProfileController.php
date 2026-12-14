@@ -2,7 +2,6 @@
 namespace App\Http\Controllers;
 
 use App\Support\Audit;
-use App\Support\Totp;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
@@ -12,12 +11,7 @@ class ProfileController extends Controller
 {
     public function edit(Request $r)
     {
-        $pending = $r->session()->get('2fa_pending_secret');
-        return view('account.edit', [
-            'user'    => $r->user(),
-            'pending' => $pending,
-            'uri'     => $pending ? Totp::uri($pending, $r->user()->email) : null,
-        ]);
+        return view('account.edit', ['user' => $r->user()]);
     }
 
     public function update(Request $r)

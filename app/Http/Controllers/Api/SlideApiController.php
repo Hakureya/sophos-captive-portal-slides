@@ -5,6 +5,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use App\Models\Slide;
 use App\Support\ApiCache;
+use App\Support\Retention;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -75,6 +76,7 @@ class SlideApiController extends Controller
         if (is_string($d) && preg_match('/^[A-Za-z0-9]{16,64}$/', $d)) { // id perangkat acak, disimpan sebagai hash
             DB::table('slide_devices')->insertOrIgnore($row + ['device' => sha1($d . config('app.key'))]);
         }
+        Retention::pruneOncePerDay();
         return response()->noContent();
     }
 }

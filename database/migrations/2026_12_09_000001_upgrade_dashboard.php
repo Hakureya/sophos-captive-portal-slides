@@ -9,9 +9,6 @@ return new class extends Migration {
         Schema::table('users', function (Blueprint $t) {
             $t->string('role', 20)->default('admin');            // admin | editor | viewer
             $t->boolean('must_change_password')->default(false);
-            $t->text('two_factor_secret')->nullable();
-            $t->boolean('two_factor_enabled')->default(false);
-            $t->text('two_factor_recovery')->nullable();
         });
 
         Schema::table('slides', function (Blueprint $t) {
@@ -58,6 +55,6 @@ return new class extends Migration {
         Schema::dropIfExists('view_hours');
         Schema::dropIfExists('slide_devices');
         Schema::table('slides', fn (Blueprint $t) => $t->dropColumn(['thumb', 'start_time', 'end_time', 'days', 'deleted_at']));
-        Schema::table('users', fn (Blueprint $t) => $t->dropColumn(['role', 'must_change_password', 'two_factor_secret', 'two_factor_enabled', 'two_factor_recovery']));
+        Schema::table('users', fn (Blueprint $t) => $t->dropColumn(['role', 'must_change_password']));
     }
 };
